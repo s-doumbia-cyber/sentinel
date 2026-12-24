@@ -39,8 +39,8 @@ const envSchema = z
     JOB_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(3),
     JOB_BACKOFF_MS: z.coerce.number().int().min(1).max(600_000).default(5000),
     /** false: this process only enqueues; a separate `worker` process runs the jobs (needs REDIS_URL). */
-    RUN_WORKERS: bool.default("true"),
-    METRICS_ENABLED: bool.default("false"),
+    RUN_WORKERS: bool.prefault("true"),
+    METRICS_ENABLED: bool.prefault("false"),
     /** When set, /metrics requires `Authorization: Bearer <token>`. */
     METRICS_TOKEN: z.string().min(16).optional(),
     /** Key for secrets stored at rest (TOTP seeds). >= 32 characters. Derived from JWT_ACCESS_SECRET when unset. */
@@ -51,14 +51,14 @@ const envSchema = z
   .transform((env, ctx) => {
     const accessSecret = env.JWT_ACCESS_SECRET ?? env.JWT_SECRET;
     if (!accessSecret) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "JWT_ACCESS_SECRET is required", path: ["JWT_ACCESS_SECRET"] });
+      ctx.addIssue({ code: "custom", message: "JWT_ACCESS_SECRET is required", path: ["JWT_ACCESS_SECRET"] });
       return z.NEVER;
     }
     if (env.NODE_ENV === "production") {
       const lower = accessSecret.toLowerCase();
       if (accessSecret.length < 32 || WEAK_SECRET_MARKERS.some((m) => lower.includes(m))) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: "JWT_ACCESS_SECRET is too weak for production (>= 32 random characters required)",
           path: ["JWT_ACCESS_SECRET"],
         });
@@ -67,11 +67,11 @@ const envSchema = z
     }
     const corsOrigins = env.CORS_ORIGINS ?? (env.CLIENT_ORIGIN ? [env.CLIENT_ORIGIN] : ["http://localhost:5173"]);
     if (corsOrigins.includes("*")) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Wildcard CORS origins are not allowed", path: ["CORS_ORIGINS"] });
+      ctx.addIssue({ code: "custom", message: "Wildcard CORS origins are not allowed", path: ["CORS_ORIGINS"] });
       return z.NEVER;
     }
     if (!env.RUN_WORKERS && !env.REDIS_URL) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "RUN_WORKERS=false needs REDIS_URL (in-process jobs have no other worker)", path: ["RUN_WORKERS"] });
+      ctx.addIssue({ code: "custom", message: "RUN_WORKERS=false needs REDIS_URL (in-process jobs have no other worker)", path: ["RUN_WORKERS"] });
       return z.NEVER;
     }
     return {

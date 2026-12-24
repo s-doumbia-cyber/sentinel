@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { isoDateTimeSchema } from "./datetime.js";
+import { ipSchema } from "./net.js";
 
 // ---- Network scope (an observation computed from the address itself) -----------
 
@@ -124,13 +126,13 @@ export const ATTRIBUTION_HELP = [
 /** One row of an identity CSV import. Headers: ip,start,end,source,username,hostname,mac. */
 export const identityRowSchema = z
   .object({
-    ip: z.string().trim().ip(),
-    start: z.string().trim().datetime({ offset: true }),
+    ip: z.string().trim().pipe(ipSchema),
+    start: z.string().trim().pipe(isoDateTimeSchema),
     end: z
       .string()
       .trim()
       .transform((v) => (v === "" ? null : v))
-      .pipe(z.string().datetime({ offset: true }).nullable())
+      .pipe(isoDateTimeSchema.nullable())
       .optional(),
     source: z.enum(IDENTITY_SOURCES),
     username: z.string().trim().max(256).optional().transform((v) => v || null),

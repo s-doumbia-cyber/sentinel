@@ -1,4 +1,4 @@
-import { objectIdSchema } from "@sentinel/shared";
+import { objectIdSchema, isoDateTimeSchema } from "@sentinel/shared";
 import type { Response } from "express";
 import { z } from "zod";
 import type { AppConfig } from "../../config/index.js";
@@ -14,7 +14,7 @@ import { executiveDocument, incidentDocument } from "./blocks.js";
 import { buildExecutiveReport } from "./executive.service.js";
 import { renderPdf } from "./pdf.js";
 
-const when = z.string().datetime({ offset: true }).transform((v) => new Date(v));
+const when = isoDateTimeSchema.transform((v) => new Date(v));
 const rangeQuery = z
   .object({ from: when.optional(), to: when.optional() })
   .refine((q) => !q.from || !q.to || q.from <= q.to, { message: "`from` must not be after `to`", path: ["from"] });

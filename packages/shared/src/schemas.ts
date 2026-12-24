@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { parseCidr } from "./net.js";
+import { isoDateTimeSchema } from "./datetime.js";
+import { ipSchema, parseCidr } from "./net.js";
 import { ROLES } from "./rbac.js";
 import { SEVERITIES } from "./severity.js";
 import { ATTACK_CLASSES, FEATURE_SCHEMA_IDS, SOURCE_KINDS } from "./taxonomy.js";
@@ -67,15 +68,15 @@ export const updateMeBodySchema = z
 
 // ---- Flows ---------------------------------------------------------------
 
-const isoDate = z.string().datetime({ offset: true });
+const isoDate = isoDateTimeSchema;
 
 export const flowQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50),
   cursor: z.string().max(200).optional(),
   from: isoDate.optional(),
   to: isoDate.optional(),
-  sourceIp: z.string().ip().optional(),
-  destinationIp: z.string().ip().optional(),
+  sourceIp: ipSchema.optional(),
+  destinationIp: ipSchema.optional(),
   port: z.coerce.number().int().min(0).max(65535).optional(),
   protocol: z.enum(["TCP", "UDP", "ICMP", "OTHER"]).optional(),
   sourceKind: sourceKindSchema.optional(),
@@ -115,7 +116,7 @@ export const createIncidentBodySchema = z
     attackType: attackClassSchema,
     severity: severitySchema,
     priority: z.enum(PRIORITIES).default("P3"),
-    sourceIp: z.string().ip().optional(),
+    sourceIp: ipSchema.optional(),
     assigneeId: objectIdSchema.nullable().optional(),
     description: z.string().trim().max(5000).optional(),
   })

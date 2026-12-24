@@ -1,5 +1,5 @@
 import type { Types } from "mongoose";
-import { can, estimateDeviceType, severityRank, SEVERITIES, type Severity } from "@sentinel/shared";
+import { ipSchema, can, estimateDeviceType, severityRank, SEVERITIES, type Severity } from "@sentinel/shared";
 import { z } from "zod";
 import type { AppConfig } from "../../config/index.js";
 import { AppError } from "../../lib/errors.js";
@@ -13,7 +13,7 @@ import { attributeAddress } from "../identity/identity.service.js";
 import { userNames } from "../incidents/incident.dto.js";
 
 const SEVERITY_BY_RANK = Object.fromEntries(SEVERITIES.map((s) => [severityRank(s), s])) as Record<number, Severity>;
-const ipParams = z.object({ ip: z.string().ip() });
+const ipParams = z.object({ ip: ipSchema });
 const listQuery = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50),
   cursor: z.string().max(200).optional(),

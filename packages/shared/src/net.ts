@@ -1,3 +1,8 @@
+import { z } from "zod";
+
+/** An IPv4 or IPv6 address, for request and import schemas. */
+export const ipSchema = z.union([z.ipv4(), z.ipv6()], { error: "Invalid ip" });
+
 /** Browser-safe IP check (node:net is not available in the web app). */
 export function isIP(value: string): boolean {
   if (/^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/.test(value)) return true;

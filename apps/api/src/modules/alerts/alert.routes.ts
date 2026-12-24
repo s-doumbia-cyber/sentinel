@@ -9,6 +9,8 @@ import {
   updateAlertBodySchema,
   type AttackClass,
   type Severity,
+  ipSchema,
+  isoDateTimeSchema,
 } from "@sentinel/shared";
 import { z } from "zod";
 import type { AppConfig } from "../../config/index.js";
@@ -35,14 +37,14 @@ const listQuery = z.object({
   status: z.union([z.enum(ALERT_STATUSES), z.literal("active")]).optional(),
   severity: z.enum(SEVERITIES).optional(),
   type: z.enum(ATTACK_CLASSES).optional(),
-  sourceIp: z.string().ip().optional(),
+  sourceIp: ipSchema.optional(),
   source: z.enum(["model", "rule"]).optional(),
 });
 
 /** Optional range: alerts whose activity overlaps it (all time when omitted). */
 const summaryQuery = z.object({
-  from: z.string().datetime({ offset: true }).transform((v) => new Date(v)).optional(),
-  to: z.string().datetime({ offset: true }).transform((v) => new Date(v)).optional(),
+  from: isoDateTimeSchema.transform((v) => new Date(v)).optional(),
+  to: isoDateTimeSchema.transform((v) => new Date(v)).optional(),
 });
 
 type LeanAlert = Omit<AlertDoc, "createdAt" | "updatedAt"> & { createdAt: Date; updatedAt: Date };

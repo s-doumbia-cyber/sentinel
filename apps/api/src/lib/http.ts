@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import type { Types } from "mongoose";
 import type { Role } from "@sentinel/shared";
-import type { ZodType, ZodTypeDef } from "zod";
+import type { ZodType } from "zod";
 import { AppError } from "./errors.js";
 
 /** Authenticated request context. Tenant scope always comes from here, never from the client body. */
@@ -59,10 +59,10 @@ export function ah(fn: (req: Request, res: Response, next: NextFunction) => Prom
 export type Part = "body" | "query" | "params";
 
 /** Remembers which schema a `validate()` handler applies, so the OpenAPI document is generated from the same zod schemas. */
-export const validatorSchemas = new WeakMap<RequestHandler, { part: Part; schema: ZodType<unknown, ZodTypeDef, unknown> }>();
+export const validatorSchemas = new WeakMap<RequestHandler, { part: Part; schema: ZodType<unknown> }>();
 
 /** Parses `req[part]` with zod; the parsed value replaces the raw one. */
-export function validate<T>(part: Part, schema: ZodType<T, ZodTypeDef, unknown>): RequestHandler {
+export function validate<T>(part: Part, schema: ZodType<T>): RequestHandler {
   const handler: RequestHandler = (req, _res, next) => {
     const result = schema.safeParse(req[part]);
     if (!result.success) {

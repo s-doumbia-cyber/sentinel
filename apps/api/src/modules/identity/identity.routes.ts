@@ -3,7 +3,7 @@ import { unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import multer from "multer";
-import { objectIdSchema } from "@sentinel/shared";
+import { ipSchema, objectIdSchema, isoDateTimeSchema } from "@sentinel/shared";
 import { z } from "zod";
 import type { AppConfig } from "../../config/index.js";
 import { AppError } from "../../lib/errors.js";
@@ -16,7 +16,7 @@ import { identityHistoryForAddress, lookupIdentity } from "./identity.context.js
 import { attributeAddress, importIdentityCsv } from "./identity.service.js";
 
 const MAX_IDENTITY_BYTES = 20 * 1024 * 1024;
-const isoDate = z.string().datetime({ offset: true });
+const isoDate = isoDateTimeSchema;
 
 export function identityRoutes(config: AppConfig): PolicyRouter {
   const r = new PolicyRouter(config);
@@ -100,7 +100,7 @@ export function identityRoutes(config: AppConfig): PolicyRouter {
     "get",
     "/identity/attribution",
     "identity:read",
-    validate("query", z.object({ ip: z.string().ip(), from: isoDate, to: isoDate })),
+    validate("query", z.object({ ip: ipSchema, from: isoDate, to: isoDate })),
     ah(async (req, res) => {
       const { orgId } = authOf(req);
       const q = parsed<{ ip: string; from: string; to: string }>(req, "query");
@@ -115,7 +115,7 @@ export function identityRoutes(config: AppConfig): PolicyRouter {
     "get",
     "/identity/addresses/:ip",
     "identity:read",
-    validate("params", z.object({ ip: z.string().ip() })),
+    validate("params", z.object({ ip: ipSchema })),
     ah(async (req, res) => {
       const { orgId } = authOf(req);
       res.json(await identityHistoryForAddress(orgId, parsed<{ ip: string }>(req, "params").ip));

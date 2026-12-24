@@ -2,6 +2,15 @@
 
 All notable changes. Dates are UTC.
 
+## 2026-12-24
+
+### Dependency security update
+- mongoose 9 (MongoDB driver 7.9), zod 4, multer 2.5, react-router 7.18.8, body-parser 1.20.9: clears every high and
+  critical advisory in production dependencies. Three moderate ones remain (bullmq, cron-parser, semver) and need bullmq 6.
+- OpenAPI now uses the JSON Schema export built into zod 4; `zod-to-json-schema` is removed.
+- Validation messages use zod 4 wording. Datetimes without seconds are still accepted; IPv6 zone ids (`fe80::1%eth0`) are not.
+- The accessibility suite waits for page fades to finish before it measures contrast.
+
 ## 2026-10-22
 
 ### Interface in French (roadmap 4.13, partial)

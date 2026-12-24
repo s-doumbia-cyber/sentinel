@@ -1,4 +1,4 @@
-import { objectIdSchema } from "@sentinel/shared";
+import { ipSchema, objectIdSchema, isoDateTimeSchema } from "@sentinel/shared";
 import { z } from "zod";
 import type { AppConfig } from "../../config/index.js";
 import { AppError } from "../../lib/errors.js";
@@ -7,7 +7,7 @@ import { PolicyRouter } from "../../lib/routes.js";
 import { Incident } from "../../models/tenant.js";
 import { GRAPH_LIMITS, buildGraph, type GraphQuery } from "./graph.service.js";
 
-const when = z.string().datetime({ offset: true }).transform((v) => new Date(v));
+const when = isoDateTimeSchema.transform((v) => new Date(v));
 const graphQuery = z
   .object({
     from: when.optional(),
@@ -36,7 +36,7 @@ export function entityRoutes(config: AppConfig): PolicyRouter {
     "get",
     "/entities/ip/:value/graph",
     "assets:read",
-    validate("params", z.object({ value: z.string().ip() })),
+    validate("params", z.object({ value: ipSchema })),
     validate("query", graphQuery),
     ah(async (req, res) => {
       const { value } = parsed<{ value: string }>(req, "params");

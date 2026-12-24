@@ -16,8 +16,8 @@ import { recordIncidentEvent } from "./events.js";
 
 const SEVERITY_BY_RANK = Object.fromEntries(SEVERITIES.map((s) => [severityRank(s), s])) as Record<number, Severity>;
 const PRIORITY: Record<Severity, "P1" | "P2" | "P3" | "P4"> = { critical: "P1", high: "P2", medium: "P3", low: "P4", info: "P4" };
-const ACTIVE_ALERT = ["open", "needs_review", "acknowledged"];
-const CLOSED_INCIDENT = ["Resolved", "Closed"];
+const ACTIVE_ALERT = ["open", "needs_review", "acknowledged"] as const;
+const CLOSED_INCIDENT = ["Resolved", "Closed"] as const;
 
 type AlertLite = Pick<AlertDoc, "_id" | "type" | "srcIp" | "dstIp" | "severityRank" | "firstSeen" | "lastSeen">;
 

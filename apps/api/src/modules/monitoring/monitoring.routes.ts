@@ -8,7 +8,7 @@ import type { DriftService } from "./drift.service.js";
 import { modelFeedback } from "./feedback.js";
 
 const versionParams = z.object({ version: z.string().regex(/^[A-Za-z0-9._-]{1,100}$/, "Invalid model version") });
-const runBody = z.object({ hours: z.number().int().min(1).max(720).default(24) }).strict().default({});
+const runBody = z.object({ hours: z.number().int().min(1).max(720).default(24) }).strict().prefault({});
 
 /** Drift (PSI against the training reference) and analyst feedback per model version. */
 export function monitoringRoutes(config: AppConfig, deps: { drift: DriftService }): PolicyRouter {
