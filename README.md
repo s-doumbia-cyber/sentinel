@@ -204,7 +204,7 @@ Counts from the merged `main` on 2026-10-22, all passing:
 
 Continuous integration (`.github/workflows/ci.yml`) runs all of the above plus the Docker build on
 every push to `main` and every pull request. On GitHub (private repository `s-doumbia-cyber/sentinel`,
-2026-10-20): run #1 on `main` (780d5b5) and runs #2 and #3 on pull request #1 passed all five jobs
+2026-10-20): run #1 on `main` (69d3f4f) and runs #2 and #3 on pull request #1 passed all five jobs
 (Node 22, Node 24, ML, end-to-end, Docker).
 
 ## Honest limitations
