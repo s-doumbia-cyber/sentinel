@@ -10,6 +10,8 @@ import {
   severityRank,
   type AttackClass,
   type Severity,
+  ipSchema,
+  isoDateTimeSchema,
 } from "@sentinel/shared";
 import { z } from "zod";
 import type { AppConfig } from "../../config/index.js";
@@ -132,7 +134,7 @@ export function incidentWorkflowRoutes(config: AppConfig): PolicyRouter {
     validate(
       "body",
       z
-        .object({ description: z.string().trim().min(3).max(2000), performedAt: z.string().datetime({ offset: true }).optional() })
+        .object({ description: z.string().trim().min(3).max(2000), performedAt: isoDateTimeSchema.optional() })
         .strict(),
     ),
     ah(async (req, res) => {
@@ -158,7 +160,7 @@ export function incidentWorkflowRoutes(config: AppConfig): PolicyRouter {
       "body",
       z
         .object({
-          ips: z.array(z.string().ip()).min(1).max(500),
+          ips: z.array(ipSchema).min(1).max(500),
           format: z.enum(BLOCKLIST_FORMATS),
           comment: z.string().max(200).default("sentinel"),
           incidentId: objectIdSchema.optional(),

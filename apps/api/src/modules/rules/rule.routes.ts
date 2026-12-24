@@ -1,5 +1,5 @@
 import mongoose, { type Types } from "mongoose";
-import { objectIdSchema, ruleDefinitionSchema, ruleUpdateSchema, type RuleDefinition } from "@sentinel/shared";
+import { objectIdSchema, ruleDefinitionSchema, ruleUpdateSchema, type RuleDefinition, isoDateTimeSchema } from "@sentinel/shared";
 import { z } from "zod";
 import type { AppConfig } from "../../config/index.js";
 import { AppError } from "../../lib/errors.js";
@@ -10,11 +10,11 @@ import { auditFromRequest } from "../audit/audit.service.js";
 import { MAX_TEST_FLOWS, definitionOf, ensureStarterRules, type RuleService } from "./rule.service.js";
 
 const idParams = z.object({ id: objectIdSchema });
-const isoDate = z.string().datetime({ offset: true });
+const isoDate = isoDateTimeSchema;
 const scopeBody = z
   .object({ datasetId: objectIdSchema.optional(), from: isoDate.optional(), to: isoDate.optional() })
   .strict()
-  .default({});
+  .prefault({});
 
 type LeanRule = { _id: Types.ObjectId; key: string; definition: unknown; enabled: boolean; starter: boolean; version: number; updatedAt?: Date };
 

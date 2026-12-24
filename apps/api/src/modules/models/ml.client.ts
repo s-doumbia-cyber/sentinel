@@ -33,10 +33,10 @@ export const modelSummarySchema = z
       .object({
         files: z.array(z.object({ name: z.string(), sha256: z.string(), rows: z.number().optional() })).default([]),
         rows: z.number().optional(),
-        classCounts: z.record(z.number()).optional(),
+        classCounts: z.record(z.string(), z.number()).optional(),
       })
       .passthrough(),
-    libVersions: z.record(z.string()),
+    libVersions: z.record(z.string(), z.string()),
     versionWarnings: z.array(z.string()).default([]),
     sha256: z.string().optional(),
   })
@@ -48,8 +48,8 @@ export const referenceHistogramSchema = z.object({
   schema: featureSchemaIdSchema,
   rows: z.number(),
   bins: z.number(),
-  classProportions: z.record(z.number()).default({}),
-  features: z.record(z.object({ edges: z.array(z.number()), proportions: z.array(z.number()), missing: z.number() })),
+  classProportions: z.record(z.string(), z.number()).default({}),
+  features: z.record(z.string(), z.object({ edges: z.array(z.number()), proportions: z.array(z.number()), missing: z.number() })),
 });
 export type ReferenceHistogram = z.infer<typeof referenceHistogramSchema>;
 
@@ -65,7 +65,7 @@ const predictResponseSchema = z.object({
       // Validated separately so one unknown class does not reject the whole batch.
       label: z.string(),
       confidence: z.number().min(0).max(1),
-      probabilities: z.record(z.number()),
+      probabilities: z.record(z.string(), z.number()),
       topFeatures: z
         .array(z.object({ name: z.string(), contribution: z.number(), value: z.number().nullable() }))
         .optional(),
@@ -132,7 +132,7 @@ export function createMlClient(config: AppConfig): MlClient {
     return body;
   }
 
-  function parseOrFail<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, value: unknown): T {
+  function parseOrFail<T>(schema: z.ZodType<T>, value: unknown): T {
     const result = schema.safeParse(value);
     if (!result.success) throw new AppError("ML_UNAVAILABLE", 502, "ML service returned an unexpected response");
     return result.data;

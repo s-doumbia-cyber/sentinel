@@ -87,8 +87,8 @@ function touchesRollupFields(update: unknown): boolean {
  * `bulkWrite` is not covered (its post hook cannot see the operations): callers bump.
  */
 export function trackRollupChanges(schema: Schema): void {
-  schema.post("insertMany", async function bump(docs: { orgId?: Types.ObjectId }[]) {
-    const orgs = new Set(docs.map((d) => String(d.orgId)).filter((o) => o !== "undefined"));
+  schema.post("insertMany", async function bump(docs: unknown) {
+    const orgs = new Set((docs as { orgId?: Types.ObjectId }[]).map((d) => String(d.orgId)).filter((o) => o !== "undefined"));
     for (const org of orgs) await markFlowsChanged(org);
   });
   schema.post("save", async function bump(doc: { orgId?: Types.ObjectId }) {

@@ -7,8 +7,19 @@ test.beforeAll(async () => {
   ws = await seedDemoWorkspace();
 });
 
+/**
+ * Pages fade in (`animate-page-in`): measured mid-fade, text is blended with the background and its
+ * contrast reads lower than what users see. Endless animations (pulse, spinners) are not waited for.
+ */
+async function animationsSettled(page: Page) {
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity),
+  );
+}
+
 /** Fails on serious or critical WCAG 2.1 A/AA violations, listing each rule and the nodes involved. */
 async function expectNoSeriousViolations(page: Page, label: string) {
+  await animationsSettled(page);
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   const serious = violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")

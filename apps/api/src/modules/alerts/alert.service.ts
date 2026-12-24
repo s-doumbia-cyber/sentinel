@@ -115,15 +115,20 @@ export class AlertService {
         { $set: { topFlowId: e.topFlow.id, topConfidence: e.topFlow.confidence } },
       );
     }
-    await Alert.updateOne({ ...filter, status: { $in: ["open", "needs_review"] } }, [
-      {
-        $set: {
-          status: {
-            $cond: [{ $or: [{ $gt: [{ $size: { $ifNull: ["$ruleIds", []] } }, 0] }, { $gte: ["$maxConfidence", threshold] }] }, "open", "needs_review"],
+    await Alert.updateOne(
+      { ...filter, status: { $in: ["open", "needs_review"] } },
+      [
+        {
+          $set: {
+            status: {
+              $cond: [{ $or: [{ $gt: [{ $size: { $ifNull: ["$ruleIds", []] } }, 0] }, { $gte: ["$maxConfidence", threshold] }] }, "open", "needs_review"],
+            },
           },
         },
-      },
-    ]);
+      ],
+      // Mongoose 9 rejects aggregation-pipeline updates unless each call opts in.
+      { updatePipeline: true },
+    );
     return created ? "created" : "updated";
   }
 

@@ -11,15 +11,15 @@ const sa = buildApp({ ml: new FakeMl() });
 function flowDoc(orgId: string, extra: Record<string, unknown> = {}) {
   return {
     orgId: oid(orgId),
-    sourceKind: "IMPORTED",
+    sourceKind: "IMPORTED" as const,
     timestamp: new Date("2017-07-07T15:56:00Z"),
     sourceIp: "172.16.0.1",
     destinationIp: "192.168.10.50",
     sourcePort: 40000,
     destinationPort: 80,
-    protocol: "TCP",
-    featureSchema: "cicids2017-v1",
-    scoreStatus: "pending",
+    protocol: "TCP" as const,
+    featureSchema: "cicids2017-v1" as const,
+    scoreStatus: "pending" as const,
     ...extra,
   };
 }

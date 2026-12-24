@@ -36,7 +36,7 @@ export function rebuildRoutes(config: AppConfig, deps: RebuildRouteDeps): Policy
     "post",
     "/detection/reapply",
     "rules:manage",
-    validate("body", z.object({}).strict().default({})),
+    validate("body", z.object({}).strict().prefault({})),
     ah(async (req, res) => {
       const { orgId, userId } = authOf(req);
       await deps.rebuild.begin(orgId);

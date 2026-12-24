@@ -29,9 +29,9 @@ let alertSeq = 0;
 const alertDoc = (orgId: string, over: Record<string, unknown>) => ({
   orgId: oid(orgId),
   dedupeKey: `k-${alertSeq++}`,
-  type: "PortScan",
+  type: "PortScan" as const,
   severityRank: severityRank("medium"),
-  status: "open",
+  status: "open" as const,
   count: 1,
   firstSeen: minutes(0),
   lastSeen: minutes(5),

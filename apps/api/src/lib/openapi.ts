@@ -1,6 +1,5 @@
 import { errorEnvelopeSchema } from "@sentinel/shared";
-import type { ZodType, ZodTypeDef } from "zod";
-import { zodToJsonSchema } from "zod-to-json-schema";
+import { z, type ZodType } from "zod";
 import type { RouteInfo } from "./routes.js";
 
 type Json = Record<string, unknown>;
@@ -8,13 +7,14 @@ type Json = Record<string, unknown>;
 /** Routes that take multipart/form-data with one `file` field (no zod body schema). */
 const UPLOADS = new Set(["/api/v1/imports/csv", "/api/v1/identity/imports"]);
 
-function toJsonSchema(schema: ZodType<unknown, ZodTypeDef, unknown>): Json {
-  // Inline everything: the document stays readable without a component registry.
-  const { $schema: _ignored, ...rest } = zodToJsonSchema(schema, { target: "openApi3", $refStrategy: "none" }) as Json;
+function toJsonSchema(schema: ZodType<unknown>): Json {
+  // Inline everything: the document stays readable without a component registry. `input`: what a client sends,
+  // before defaults and transforms.
+  const { $schema: _ignored, ...rest } = z.toJSONSchema(schema, { target: "openapi-3.0", io: "input", reused: "inline", unrepresentable: "any" }) as Json;
   return rest;
 }
 
-function parameters(where: "query" | "path", schema: ZodType<unknown, ZodTypeDef, unknown> | undefined, pathNames: string[]): Json[] {
+function parameters(where: "query" | "path", schema: ZodType<unknown> | undefined, pathNames: string[]): Json[] {
   const json = schema ? toJsonSchema(schema) : null;
   const props = (json?.properties ?? {}) as Record<string, Json>;
   const required = new Set((json?.required as string[] | undefined) ?? []);

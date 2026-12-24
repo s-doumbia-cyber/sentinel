@@ -1,6 +1,6 @@
 import { Router, type RequestHandler } from "express";
 import type { Action } from "@sentinel/shared";
-import type { ZodType, ZodTypeDef } from "zod";
+import type { ZodType } from "zod";
 import type { AppConfig } from "../config/index.js";
 import { authorize, requireAuth } from "../middleware/auth.js";
 import { validatorSchemas, type Part } from "./http.js";
@@ -20,7 +20,7 @@ export interface RouteInfo {
   policy: Policy;
   mutating: boolean;
   /** zod schemas the route validates (from `validate()`), for the OpenAPI document. */
-  schemas: Partial<Record<Part, ZodType<unknown, ZodTypeDef, unknown>>>;
+  schemas: Partial<Record<Part, ZodType<unknown>>>;
 }
 
 /**

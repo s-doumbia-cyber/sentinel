@@ -51,7 +51,7 @@ export const ruleDefinitionSchema = z
         featureLte: z.record(featureName, z.number()).optional(),
       })
       .strict()
-      .default({}),
+      .prefault({}),
     severity: z.enum(SEVERITIES).refine((s) => s !== "info", "A rule must have a severity above info"),
     alertType: z.enum(ATTACK_CLASSES).refine((c) => c !== "Normal", "alertType cannot be Normal"),
     enabled: z.boolean().default(true),
@@ -73,7 +73,7 @@ export const ruleUpdateSchema = z
     window: z.string().optional(),
     groupBy: z.array(z.enum(RULE_FIELDS)).min(1).max(3).optional(),
     condition: z.object({ distinct: z.enum(RULE_FIELDS).optional(), gte: z.number().int().min(1).max(1_000_000) }).strict().optional(),
-    filter: z.record(z.unknown()).optional(),
+    filter: z.record(z.string(), z.unknown()).optional(),
     severity: z.enum(SEVERITIES).optional(),
     alertType: z.enum(ATTACK_CLASSES).optional(),
     enabled: z.boolean().optional(),
